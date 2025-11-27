@@ -13,7 +13,6 @@ pipe = DiffusionPipeline.from_pretrained(
 pipe.to("cuda")
 
 # ======== AoTI compilation + FA3 ========
-pipe.transformer.set_attention_backend("_flash_3_hub")
 pipe.transformer.layers._repeated_blocks = ["ZImageTransformerBlock"]
 spaces.aoti_blocks_load(pipe.transformer.layers, "zerogpu-aoti/Z-Image", variant="fa3")
 
