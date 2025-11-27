@@ -2,7 +2,6 @@ import torch
 import spaces
 import gradio as gr
 from diffusers import DiffusionPipeline
-from optimization import optimize_pipeline_ 
 
 # Load the pipeline once at startup
 print("Loading Z-Image-Turbo pipeline...")
@@ -12,15 +11,11 @@ pipe = DiffusionPipeline.from_pretrained(
     low_cpu_mem_usage=False,
 )
 pipe.to("cuda")
-pipe.transformer.set_attention_backend("_flash_3_hub")
 
-#warmup
-optimize_pipeline_(
-    pipe,
-    prompt="prompt",
-    num_inference_steps=1,
-    guidance_scale=0.0
-)
+# ======== AoTI compilation + FA3 ========
+pipe.transformer.set_attention_backend("_flash_3_hub")
+pipe.transformer.layers._repeated_blocks = ["ZImageTransformerBlock"]
+spaces.aoti_blocks_load(pipe.transformer.layers, "zerogpu-aoti/Z-Image", variant="fa3")
 
 print("Pipeline loaded!")
 
