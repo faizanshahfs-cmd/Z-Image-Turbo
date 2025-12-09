@@ -1,5 +1,8 @@
 gradio
-git+https://github.com/huggingface/diffusers
+torch
+accelerate
+diffusers
 transformers
-kernels
-gradio[mcp]
+opencv-python
+pillow
+numpy
